@@ -37,6 +37,30 @@ ok 'runner verifies the ALZ policy catalog' ($runner -match 'New-AlzPolicyCatalo
 ok 'runner checks ALZ policy defaults' ($runner -match 'Test-AlzPolicyDefaults\.ps1')
 ok 'runner checks schema answer coverage' ($runner -match 'Test-SchemaCoverage\.ps1')
 
+Write-Host "`n== Action pinning policy ==" -ForegroundColor Cyan
+# The check runs against a small made-up repository, so each rule is seen to fail.
+$pinScript = Join-Path $repo 'factory/ci/Test-ActionPins.ps1'
+$pinRoot = Join-Path ([IO.Path]::GetTempPath()) "action-pins-$([guid]::NewGuid().ToString('n').Substring(0,8))"
+$shaA = 'a' * 40; $shaB = 'b' * 40
+function Test-Pins([string[]]$Live, [string[]]$Template) {
+    $liveDir = Join-Path $pinRoot '.github/workflows'
+    $templateDir = Join-Path $pinRoot 'factory/templates/.github/workflows'
+    New-Item -ItemType Directory -Force $liveDir, $templateDir | Out-Null
+    Set-Content (Join-Path $liveDir 'ci.yml') ($Live | ForEach-Object { "      - uses: $_" })
+    Set-Content (Join-Path $templateDir 'ci.yml.tmpl') ($Template | ForEach-Object { "        uses: $_" })
+    & pwsh -NoLogo -NoProfile -File $pinScript -Root $pinRoot *> $null
+    return $LASTEXITCODE -eq 0
+}
+try {
+    ok 'one SHA everywhere passes' (Test-Pins "actions/checkout@$shaA" "actions/checkout@$shaA")
+    ok 'a Dependabot bump of a live-only action passes with no other edit' (Test-Pins @("actions/checkout@$shaA", "trufflesecurity/trufflehog@$shaB") "actions/checkout@$shaA")
+    ok 'a tag instead of a SHA fails' (-not (Test-Pins 'actions/checkout@v7' "actions/checkout@$shaA"))
+    ok 'an action nobody approved fails' (-not (Test-Pins "someone/unknown@$shaA" "actions/checkout@$shaA"))
+    ok 'two SHAs for one action in the live workflows fail' (-not (Test-Pins @("actions/checkout@$shaA", "actions/checkout@$shaB") "actions/checkout@$shaA"))
+    ok 'a template behind the live workflows fails' (-not (Test-Pins "actions/checkout@$shaB" "actions/checkout@$shaA"))
+}
+finally { if (Test-Path $pinRoot) { Remove-Item $pinRoot -Recurse -Force } }
+
 Write-Host "`n== ALZ policy catalog generation ==" -ForegroundColor Cyan
 # Driven from a tiny local stand-in so the transformation is tested without
 # reaching the network. What matters is the shape: the library's architecture
