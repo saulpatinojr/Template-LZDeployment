@@ -245,11 +245,11 @@ baseline module is retired (ADR 0013).
 
 See [TODO.md](TODO.md) (all action items, phased) and [REVIEW.md](REVIEW.md) (human-resolvable blockers) for the full, current lists. Highlights:
 
-- CI/CD pipeline has no recorded successful run yet — read-only live discovery (2026-08-01) found that no landing-zone identity estate exists: no app registrations, no `AZURE_PLAN_CLIENT_ID` or `TF_API_TOKEN` secret, and no dev/prod/hub environments. The remediation is running the Phase-2 bootstrap end-to-end in the confirmed engagement tenant, not credential patching; see [REVIEW.md](REVIEW.md) §1 / [TODO.md](TODO.md) item 4.1
+- **No landing zone has been deployed from this repository yet.** Its own checks (Factory CI) pass, but they never sign in to Azure. The first real run needs a confirmed engagement tenant and the Phase-2 bootstrap; see [REVIEW.md](REVIEW.md) §1 and [TODO.md](TODO.md) item 4.1
 - Backend is `azurerm` native storage **everywhere** — the only backend in the schema, wizard, and templates, OIDC + Azure AD auth only ([ADR 0015](docs/decisions/0015-azurerm-only-emitted-backend.md); Issue #11 closed "standardize, don't migrate" by decision 0011, and the dual-backend render feature was retired by ADR 0015)
 - Key Vault CMK and Sentinel answers are **recorded-not-deployed** ([ADR 0017](docs/decisions/0017-wizard-scope-vs-emitted-architecture.md)) — the former `keyvault-cmk`/`sentinel-siem` scaffold modules were deleted with the bespoke corpus; the wizard warns and the answers survive in the committed answer record
 - Brownfield is **exclude-and-create** ([ADR 0018](docs/decisions/0018-brownfield-exclude-and-create.md)) — the quarantined `brownfield-import` generator was removed; integrating existing deployments is out of scope
-- 4 utility scripts (`Configure-DeploymentOptions.ps1`, `Invoke-BulkOperations.ps1`, `Validate-ALZDeployment.ps1`, `Verify-CostAccuracy.ps1`) aren't called from anywhere in the pipeline — they now live in [`scripts/utilities/`](scripts/utilities/README.md), clearly separated from the core flow; wiring `Configure-DeploymentOptions.ps1` in is tracked in [REVIEW.md](REVIEW.md) §16 / [TODO.md](TODO.md) item 2.5
+- Four utility scripts are not called by anything. They live in [`scripts/utilities/`](scripts/utilities/README.md), which says what each one does and which are superseded
 
 ---
 

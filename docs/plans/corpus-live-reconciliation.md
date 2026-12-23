@@ -11,9 +11,9 @@ Where the surviving substance lives:
 - **WP4 design rationale** (management-baseline promotion, the
   `wire_management_workspace` gated remote-state read):
   [decision 0003](../decisions/0003-management-baseline-promotion.md).
-- **Finding (b)** (action-pin drift was checker-invisible): closed by the
-  canonical-SHA registry in `factory/ci/Test-ActionPins.ps1`, which cites this
-  plan.
+- **Finding (b)** (action-pin drift was checker-invisible): closed by
+  `factory/ci/Test-ActionPins.ps1`, which cites this plan. It fails when a
+  template pins a different SHA from the live workflows.
 - **Regeneration risk** (hub-network destroy/recreate on older generated
   repos): documented in the corpus `UPGRADE-GUIDE.md.tmpl`. The Stage 11
   brownfield path this originally routed to was **removed** by
